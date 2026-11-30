@@ -146,8 +146,9 @@ body.empty .brand .tagline { opacity: 1; }
 
 <script>
 // ---------- Utilidades ----------
-const VERSION = 'v0.3.14';  // v oficial (raíz), b beta (carpeta propia: /version b0.3.11); 0.fase.n; apúntala en LOG
+const VERSION = 'b0.3.15';  // v oficial (raíz), b beta (carpeta propia: /version b0.3.11); 0.fase.n; apúntala en LOG
 const LOG = [  // /version log: lo nuevo de cada versión, la última arriba
+  ['b0.3.15', '30/11', 'beta: el botón de desplegar pierde la B; ahora es la red con un nudo central rosa'],
   ['v0.3.14', '27/11', 'oficial: lo de la beta 0.3.14 (B entera y oscura, botones sin pisar el círculo, leyenda solo con estilos, letras de Bandora de fondo)'],
   ['b0.3.14', '27/11', 'beta: la B del botón de desplegar va oscura y entera, con nudos turquesa, naranja y violeta; los botones del círculo ya no lo pisan; la leyenda solo lleva los estilos; de fondo, las letras de Bandora flotando en sus círculos'],
   ['v0.3.13', '27/11', 'oficial: lo de la beta 0.3.13 (botón de desplegar con la B, familias en colores neón, /tag)'],
@@ -183,7 +184,7 @@ const ICON = {
   play: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   pause: '<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>',
   next: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5.5v13a1 1 0 0 0 1.5.86L15 14v4.5a1 1 0 0 0 2 0v-13a1 1 0 0 0-2 0V10L6.5 4.64A1 1 0 0 0 5 5.5z"/></svg>',
-  explore: '<svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M12 12 4 4.5M12 12 20.5 5.5M12 12 21 17M12 12 14 21.3M12 12 3.2 15.5M4 4.5 2.6 9.6"/></g><g stroke="currentColor" stroke-width="1"><circle cx="4" cy="4.5" r="2" fill="#2de2c8"/><circle cx="20.5" cy="5.5" r="1.6" fill="#ff9e4a"/><circle cx="21" cy="17" r="1.9" fill="#a77bff"/><circle cx="14" cy="21.3" r="1.5" fill="#2de2c8"/><circle cx="3.2" cy="15.5" r="1.7" fill="#ff9e4a"/><circle cx="2.6" cy="9.6" r="1.2" fill="#a77bff"/></g><text x="12.3" y="17.6" text-anchor="middle" style="display:inline;font:italic 800 16px Segoe UI,system-ui,sans-serif;fill:currentColor;stroke:#ff2e88;stroke-width:2.4px;paint-order:stroke">B</text></svg>',
+  explore: '<svg viewBox="0 0 24 24"><g stroke="currentColor" stroke-width="1.3" stroke-linecap="round"><path d="M12 12 4 4.5M12 12 20.5 5.5M12 12 21 17M12 12 14 21.3M12 12 3.2 15.5M4 4.5 2.6 9.6"/></g><g stroke="currentColor" stroke-width="1"><circle cx="4" cy="4.5" r="2" fill="#2de2c8"/><circle cx="20.5" cy="5.5" r="1.6" fill="#ff9e4a"/><circle cx="21" cy="17" r="1.9" fill="#a77bff"/><circle cx="14" cy="21.3" r="1.5" fill="#2de2c8"/><circle cx="3.2" cy="15.5" r="1.7" fill="#ff9e4a"/><circle cx="2.6" cy="9.6" r="1.2" fill="#a77bff"/></g><circle cx="12" cy="12" r="3.6" fill="#ff2e88" stroke="currentColor" stroke-width="1.2"/></svg>',
   clear: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
 };
 
