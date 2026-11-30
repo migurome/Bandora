@@ -1,5 +1,5 @@
 """Prueba de humo de la interfaz en un Edge sin ventana: recorre los flujos principales y lista ok/MAL.
-Uso (con el servidor arrancado: python -m weave.server):  python -I tools/smoke.py
+Uso (con el servidor arrancado: python -m bandora.server):  python -I tools/smoke.py
 Usa la red (Deezer) para lo que no esté en la base de datos; el camino Marea → Michael Jackson puede tardar.
 """
 import re
@@ -9,8 +9,8 @@ import urllib.request
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "weave" / "static" / "index.html"
-TEMP = ROOT / "weave" / "static" / "_smoke.html"
+PAGE = ROOT / "bandora" / "static" / "index.html"
+TEMP = ROOT / "bandora" / "static" / "_smoke.html"
 EDGE = Path(r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe")
 URL = "http://localhost:8766"
 
@@ -21,7 +21,7 @@ def main() -> int:
     try:
         urllib.request.urlopen(URL, timeout=5)
     except OSError:
-        print(f"El servidor no responde en {URL}: arráncalo con  python -m weave.server")
+        print(f"El servidor no responde en {URL}: arráncalo con  python -m bandora.server")
         return 2
     page = PAGE.read_text(encoding="utf-8")
     # la prueba sustituye al arranque final (render y service worker, que con tiempo virtual no arranca)

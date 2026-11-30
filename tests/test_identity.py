@@ -1,7 +1,7 @@
 import unittest
 
-from weave.db import connect
-from weave.store import Store
+from bandora.db import connect
+from bandora.store import Store
 
 
 def count(s, table):

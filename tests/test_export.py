@@ -1,8 +1,8 @@
 import unittest
 
-from weave.db import connect
-from weave.export import build
-from weave.store import Store
+from bandora.db import connect
+from bandora.export import build
+from bandora.store import Store
 
 HASH = "16925ed8f96eb621ecd56c2c8ba3da6e"
 

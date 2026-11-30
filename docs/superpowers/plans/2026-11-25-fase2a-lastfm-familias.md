@@ -4,7 +4,7 @@
 
 **Goal:** Los colores y las 5 relacionadas que se despliegan salen de géneros y similitudes de Last.fm, con familias revisadas (Clásica / Bandas sonoras, Folk / Cantautor) definidas en un único sitio.
 
-**Architecture:** La clasificación en familias pasa del JavaScript al servidor (`weave/families.py` + `weave/families.json`, editable); la API de artista devuelve `family`, `color` y `familyOrder`. Last.fm entra como tercera fuente (`LastFm` en `weave/sources.py`): sus etiquetas, filtradas, tienen prioridad como géneros, y su `getsimilar` se guarda como relaciones con peso. El orden de las relacionadas combina Last.fm y Deezer.
+**Architecture:** La clasificación en familias pasa del JavaScript al servidor (`bandora/families.py` + `bandora/families.json`, editable); la API de artista devuelve `family`, `color` y `familyOrder`. Last.fm entra como tercera fuente (`LastFm` en `bandora/sources.py`): sus etiquetas, filtradas, tienen prioridad como géneros, y su `getsimilar` se guarda como relaciones con peso. El orden de las relacionadas combina Last.fm y Deezer.
 
 **Tech Stack:** Python 3.12 stdlib, SQLite, HTML + D3 (sin cambios de dependencias).
 
@@ -35,8 +35,8 @@
 ### Task 1: Familias en el servidor
 
 **Files:**
-- Create: `weave/families.json`, `weave/families.py`
-- Modify: `weave/store.py` (`Store.artist` añade claves)
+- Create: `bandora/families.json`, `bandora/families.py`
+- Modify: `bandora/store.py` (`Store.artist` añade claves)
 - Test: `tests/test_families.py`, `tests/test_store.py`
 
 **Interfaces:**
@@ -69,7 +69,7 @@ def test_artist_has_family_fields(self):       # (test_store) set_genres([("span
 ### Task 2: Esquema 2, relaciones con peso y orden combinado
 
 **Files:**
-- Modify: `weave/db.py`, `weave/store.py`
+- Modify: `bandora/db.py`, `bandora/store.py`
 - Test: `tests/test_store.py`
 
 **Interfaces:**
@@ -101,7 +101,7 @@ def test_pending_lastfm(self):                # 2 artistas nivel 2, uno marcado 
 ### Task 3: Cliente de Last.fm y limpieza de etiquetas
 
 **Files:**
-- Modify: `weave/http.py` (constante `LASTFM = "lastfm"`), `weave/sources.py`, `weave/families.py`, `tests/fakes.py`
+- Modify: `bandora/http.py` (constante `LASTFM = "lastfm"`), `bandora/sources.py`, `bandora/families.py`, `tests/fakes.py`
 - Test: `tests/test_sources.py`, `tests/test_families.py`
 
 **Interfaces:**
@@ -130,7 +130,7 @@ def test_clean_tags_drops_non_genres(self):        # Marea: [("rock",100),("Span
 ### Task 4: Ingesta con Last.fm y relleno de la BD
 
 **Files:**
-- Modify: `weave/ingest.py`
+- Modify: `bandora/ingest.py`
 - Test: `tests/test_ingest.py`, `tests/test_crawl.py`
 
 **Interfaces:**
@@ -140,7 +140,7 @@ def test_clean_tags_drops_non_genres(self):        # Marea: [("rock",100),("Span
   - `Ingestor.enrich_lastfm(artist_id) -> None`: si hay `lastfm`, guarda `clean_tags(top_tags)` como géneros `"lastfm"` y las similares como relaciones `"lastfm"` con peso `match`. Cada similar se resuelve con `store.by_alias(norm(name))`; si no está en la BD, solo las 10 primeras por `match` se buscan con `resolve_name` (Deezer); las que no se resuelven se omiten. Termina con `store.mark_lastfm`. Errores de Last.fm → no rompen nada.
   - `ensure_full` llama a `enrich_lastfm` antes de `dedupe_by_name`.
   - `open_default()` lee `data/lastfm_key.txt` si existe (`LastFm(f, clave)`; ritmo `LASTFM: 0.25`), si no `lastfm=None`.
-  - CLI: `python -m weave.ingest lastfm [--limit N]` → `enrich_lastfm` sobre `store.pending_lastfm()`, con progreso; reanudable gracias a `lastfm_at`.
+  - CLI: `python -m bandora.ingest lastfm [--limit N]` → `enrich_lastfm` sobre `store.pending_lastfm()`, con progreso; reanudable gracias a `lastfm_at`.
 
 - [ ] **Step 1: Pruebas que fallan** (con `FakeLastFm`)
 
@@ -162,7 +162,7 @@ def test_enrich_command_is_resumable(self):                  # 2 artistas nivel 
 ### Task 5: La página usa las familias del servidor
 
 **Files:**
-- Modify: `weave/static/index.html`, `tools/smoke.js`
+- Modify: `bandora/static/index.html`, `tools/smoke.js`
 
 **Interfaces:**
 - Consumes: `family`, `color`, `familyOrder` de `/api/artist/{id}` (Tarea 1).
@@ -180,7 +180,7 @@ def test_enrich_command_is_resumable(self):                  # 2 artistas nivel 
 **Files:**
 - Modify: `ROADMAP.md`
 
-- [ ] **Step 1:** `python -m weave.ingest lastfm` sobre la BD real (en segundo plano; ~800 artistas completos a ≤4 peticiones/s).
+- [ ] **Step 1:** `python -m bandora.ingest lastfm` sobre la BD real (en segundo plano; ~800 artistas completos a ≤4 peticiones/s).
 - [ ] **Step 2: Comprobaciones** (servidor real):
   1. `/api/artist/{Leño}` → `family == "Rock"`.
   2. Antonio Vivaldi y Hans Zimmer → `family == "Clásica / Bandas sonoras"`.

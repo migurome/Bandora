@@ -1,6 +1,6 @@
 import unittest
 
-from weave.text import norm
+from bandora.text import norm
 
 
 class NormTest(unittest.TestCase):

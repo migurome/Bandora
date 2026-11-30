@@ -1,6 +1,6 @@
 import unittest
 
-from weave.families import clean_tags, color_of, family_of, family_of_list, order_of
+from bandora.families import clean_tags, color_of, family_of, family_of_list, order_of
 
 CASES = {"hard rock": "Rock", "rock urbano": "Rock", "folk rock": "Rock", "blues rock": "Rock", "dance-pop": "Pop",
          "neoclassical metal": "Metal", "baroque": "Clásica / Bandas sonoras", "soundtrack": "Clásica / Bandas sonoras",

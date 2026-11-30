@@ -3,7 +3,7 @@ import json
 import unittest
 import urllib.error
 
-from weave.http import DEEZER, MUSICBRAINZ, Fetcher
+from bandora.http import DEEZER, MUSICBRAINZ, Fetcher
 
 
 class FakeClock:
@@ -67,9 +67,9 @@ class FetcherTest(unittest.TestCase):
         seen = []
         c = FakeClock()
         f = Fetcher({DEEZER: 0.12, MUSICBRAINZ: 1.1}, sleep=c.sleep, opener=opener_returning({}, {}, seen=seen), clock=c.now,
-                    user_agents={MUSICBRAINZ: "Weave/0.1 (contacto)"})
+                    user_agents={MUSICBRAINZ: "Bandora/0.1 (contacto)"})
         f.get_json("http://dz/x", DEEZER); f.get_json("http://mb/x", MUSICBRAINZ)
-        self.assertEqual([r.get_header("User-agent") for r in seen], ["Weave/0.1 (prueba local)", "Weave/0.1 (contacto)"])
+        self.assertEqual([r.get_header("User-agent") for r in seen], ["Bandora/0.1 (prueba local)", "Bandora/0.1 (contacto)"])
 
     def test_retries_429_honouring_retry_after(self):
         c = FakeClock()
@@ -93,4 +93,4 @@ class FetcherTest(unittest.TestCase):
         seen = []
         f = fetcher(FakeClock(), opener_returning({}, seen=seen))
         f.get_json("http://dz/x", DEEZER)
-        self.assertEqual(seen[0].get_header("User-agent"), "Weave/0.1 (prueba local)")
+        self.assertEqual(seen[0].get_header("User-agent"), "Bandora/0.1 (prueba local)")

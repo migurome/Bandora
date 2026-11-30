@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 470 128" role="img" aria-labelledby="t">
-  <title id="t">Weave</title>
+  <title id="t">Bandora</title>
   <rect width="470" height="128" rx="28" fill="#ffffff"/>
   <g transform="translate(16 0)"><defs>
     <linearGradient id="l1" x1="22" y1="34" x2="43" y2="94" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#a3c9f5"/><stop offset="1" stop-color="#c9bbf6"/></linearGradient>
@@ -33,5 +33,5 @@
 </g>
   <!-- shortcut: texto con fuente del sistema; para usos fuera de pantalla convertir a trazos -->
   <text x="166" y="84" font-family="'Segoe UI', system-ui, -apple-system, Roboto, sans-serif" font-size="64" font-weight="600"
-        letter-spacing="-1.5" fill="#191919">weave</text>
+        letter-spacing="-1.5" fill="#191919">bandora</text>
 </svg>

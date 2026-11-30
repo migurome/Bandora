@@ -1,8 +1,8 @@
-"""Fuentes falsas en memoria, con la misma interfaz que weave.sources."""
+"""Fuentes falsas en memoria, con la misma interfaz que bandora.sources."""
 from collections import Counter
 
-from weave.sources import SourceError
-from weave.text import norm
+from bandora.sources import SourceError
+from bandora.text import norm
 
 
 class FakeDeezer:

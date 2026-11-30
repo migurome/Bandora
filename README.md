@@ -7,11 +7,11 @@ dentro y sirven sin conexión; con red suena la música y se pueden añadir arti
 ## Arrancar
 
 ```bash
-python -m weave.server          # http://localhost:8766
+python -m bandora.server          # http://localhost:8766
 ```
 
-Requisitos: Python 3.12 (solo librería estándar). La página lee `weave/static/data/weave.json`: genéralo antes con
-`python -m weave.export` (y cada vez que crezca la base de datos).
+Requisitos: Python 3.12 (solo librería estándar). La página lee `bandora/static/data/bandora.json`: genéralo antes con
+`python -m bandora.export` (y cada vez que crezca la base de datos).
 
 ## En el móvil
 
@@ -44,14 +44,14 @@ Requisitos: Python 3.12 (solo librería estándar). La página lee `weave/static
 
 ## Base de datos de artistas
 
-`data/weave.db` (SQLite, fuera del repositorio). Se rellena sola al explorar y, de golpe, con:
+`data/bandora.db` (SQLite, fuera del repositorio). Se rellena sola al explorar y, de golpe, con:
 
 ```bash
-python -m weave.ingest seed     # encola tus artistas del export de Spotify (resources/)
-python -m weave.ingest crawl    # los completa (reanudable; Ctrl+C para parar)
-python -m weave.ingest lastfm   # géneros y parecidos de Last.fm (clave en data/lastfm_key.txt)
-python -m weave.ingest wikidata # miembros e influencias (contacto en data/wikidata_contact.txt)
-python -m weave.ingest status
+python -m bandora.ingest seed     # encola tus artistas del export de Spotify (resources/)
+python -m bandora.ingest crawl    # los completa (reanudable; Ctrl+C para parar)
+python -m bandora.ingest lastfm   # géneros y parecidos de Last.fm (clave en data/lastfm_key.txt)
+python -m bandora.ingest wikidata # miembros e influencias (contacto en data/wikidata_contact.txt)
+python -m bandora.ingest status
 ```
 
 ## Pruebas
@@ -66,8 +66,8 @@ python -I tools/pwa.py                          # instalable y sin conexión (se
 
 | Ruta | Qué es |
 |---|---|
-| `weave/` | Paquete: servidor, base de datos, ingesta, grafo, clientes de Deezer, MusicBrainz, Last.fm y Wikidata |
-| `weave/static/` | La página (HTML + D3) |
+| `bandora/` | Paquete: servidor, base de datos, ingesta, grafo, clientes de Deezer, MusicBrainz, Last.fm y Wikidata |
+| `bandora/static/` | La página (HTML + D3) |
 | `tests/` | Pruebas unitarias |
 | `tools/` | Prueba de humo de la interfaz y la web de estadísticas de Spotify |
 | `docs/` | Planes de cada fase |

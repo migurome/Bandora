@@ -1,5 +1,5 @@
-"""Servidor local de Weave: la página (weave/static) y una API mínima sobre la base de datos de artistas.
-Uso: python -m weave.server  ->  http://localhost:8766
+"""Servidor local de Bandora: la página (bandora/static) y una API mínima sobre la base de datos de artistas.
+Uso: python -m bandora.server  ->  http://localhost:8766
 Los ids que ve la página son ids internos de la BD; lo que falta se completa bajo demanda y se guarda.
 """
 import json
@@ -82,7 +82,7 @@ def main():
         pass  # sin IPv6 local: basta con IPv4
     for s in servers[1:]:
         threading.Thread(target=s.serve_forever, daemon=True).start()
-    print(f"Weave en http://localhost:{PORT}", flush=True)
+    print(f"Bandora en http://localhost:{PORT}", flush=True)
     servers[0].serve_forever()
 
 

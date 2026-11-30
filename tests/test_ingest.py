@@ -1,9 +1,9 @@
 import unittest
 
 from tests.fakes import FakeDeezer, FakeLastFm, FakeMusicBrainz, FakeWikidata
-from weave.db import connect
-from weave.ingest import Ingestor, prune
-from weave.store import Store
+from bandora.db import connect
+from bandora.ingest import Ingestor, prune
+from bandora.store import Store
 
 
 def world(lastfm=None, wikidata=None):
@@ -113,7 +113,7 @@ class LastFmIngestTest(unittest.TestCase):
 
     def test_open_without_lastfm_key(self):
         import os, tempfile
-        from weave.ingest import open_default
+        from bandora.ingest import open_default
         d = tempfile.mkdtemp()
         store, ing = open_default(db_path=os.path.join(d, "w.db"), key_path=os.path.join(d, "no_existe.txt"))
         self.assertIsNone(ing.lastfm)

@@ -1,8 +1,8 @@
-"""Publica la app en GitHub Pages: exporta los datos y sube weave/static/ a la rama gh-pages del remoto indicado.
+"""Publica la app en GitHub Pages: exporta los datos y sube bandora/static/ a la rama gh-pages del remoto indicado.
 La versión sale de `const VERSION` en index.html: «v0.3.10» es oficial y va a la raíz (las betas publicadas se
 conservan); «b0.3.11» es beta y va a su carpeta (…/Bandora/b0.3.11/) sin tocar lo demás. Desde la app,
 «/version b0.3.11» lleva a ella. La rama se rehace en cada publicación, sin historial. La app no lleva claves ni datos personales:
-solo la red de artistas exportada (data/weave.json).
+solo la red de artistas exportada (data/bandora.json).
 Uso:  python -I tools/publish.py <remoto>    p. ej.  python -I tools/publish.py https://github.com/migurome/Bandora.git
 Después, en GitHub: Settings → Pages → rama gh-pages. La app queda en https://<usuario>.github.io/<repositorio>/
 """
@@ -14,7 +14,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-STATIC = ROOT / "weave" / "static"
+STATIC = ROOT / "bandora" / "static"
 
 
 def files_to_publish(static: Path) -> list[Path]:
@@ -47,10 +47,10 @@ def git(*args, cwd):
 
 def main(remote: str) -> int:
     sys.path.insert(0, str(ROOT))
-    from weave import export
+    from bandora import export
     export.main()
     version = app_version((STATIC / "index.html").read_text(encoding="utf-8"))
-    with tempfile.TemporaryDirectory(prefix="weave-pages-") as tmp:
+    with tempfile.TemporaryDirectory(prefix="bandora-pages-") as tmp:
         prev, out = Path(tmp) / "prev", Path(tmp) / "out"
         clone = subprocess.run(["git", "clone", "-q", "--depth", "1", "-b", "gh-pages", remote, str(prev)])
         old = [] if clone.returncode else [p.relative_to(prev).as_posix() for p in prev.rglob("*")

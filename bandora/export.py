@@ -1,8 +1,8 @@
 """Exporta la base de datos a un JSON estático que la app lee sin servidor (app de móvil sola).
-Uso: python -m weave.export  ->  weave/static/data/weave.json
+Uso: python -m bandora.export  ->  bandora/static/data/bandora.json
 Formato:
   version     fecha de la exportación (la app vuelve a bajarlo si cambia)
-  families    [{name, color, pattern}] y rockFirst: las reglas de weave/families.json, para los artistas en vivo
+  families    [{name, color, pattern}] y rockFirst: las reglas de bandora/families.json, para los artistas en vivo
   artists     [[id, nombre, fans, foto, deezerId, índice de familia, género], ...]
               foto: hash de Deezer (32 hex) si es una foto de artista de Deezer; si no, la URL; o ""
   related     {"id": [otroId | [otroId, motivo], ...]} todas, en el orden en que se despliegan;
@@ -17,7 +17,7 @@ from pathlib import Path
 from .families import _DATA as FAMILIES_JSON, family_of_list
 from .store import KINDS, SOURCE_ORDER, Store, _dedupe
 
-OUT = Path(__file__).resolve().parent / "static" / "data" / "weave.json"
+OUT = Path(__file__).resolve().parent / "static" / "data" / "bandora.json"
 PIC = re.compile(r"/images/artist/([0-9a-f]{32})/")
 
 

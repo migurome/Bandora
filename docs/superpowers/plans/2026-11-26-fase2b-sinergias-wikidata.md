@@ -4,7 +4,7 @@
 
 **Goal:** Las bandas que comparten miembros (o se influyen) quedan conectadas aunque no «suenen» parecidas, y la línea de unión muestra el motivo con su color, sin texto.
 
-**Architecture:** Wikidata entra como cuarta fuente (`Wikidata` en `weave/sources.py`), consultada por SPARQL con el MBID del artista. Sus resultados se guardan en `relation` con `kind = 'member' | 'influence'` y `source = 'wikidata'`, en los dos sentidos. El orden de las relacionadas suma un plus a estas relaciones, y la API indica el motivo de cada una (`kind`). La página colorea la línea según el motivo.
+**Architecture:** Wikidata entra como cuarta fuente (`Wikidata` en `bandora/sources.py`), consultada por SPARQL con el MBID del artista. Sus resultados se guardan en `relation` con `kind = 'member' | 'influence'` y `source = 'wikidata'`, en los dos sentidos. El orden de las relacionadas suma un plus a estas relaciones, y la API indica el motivo de cada una (`kind`). La página colorea la línea según el motivo.
 
 **Tech Stack:** Python 3.12 stdlib, SQLite, HTML + D3.
 
@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - Solo librería estándar. Pruebas: `python -m unittest discover -s tests -t . -v`; interfaz: `python -I tools/smoke.py`.
-- Wikidata: `https://query.wikidata.org/sparql`, `format=json`, ritmo ≥ 1,0 s entre peticiones, User-Agent `Weave/0.1 (proyecto personal local)` (sin datos personales).
+- Wikidata: `https://query.wikidata.org/sparql`, `format=json`, ritmo ≥ 1,0 s entre peticiones, User-Agent `Bandora/0.1 (proyecto personal local)` (sin datos personales).
 - Consulta de sinergias (por MBID, propiedad P434): miembros compartidos (P527 «tiene parte» y P463 «miembro de», en ambos sentidos) e influencias (P737, en ambos sentidos); solo resultados con MBID; máximo 60 filas.
 - Motivos y colores de línea: `member` = `#c9bbf6`, grosor 2,5; `influence` = `#9de3d0`, grosor 2; parecido (`similar`) sin cambios; camino dorado sin cambios (tiene prioridad).
 - Orden de relacionadas: a la puntuación de la fase 2a se suma +0,5 si hay relación `member` y +0,3 si hay `influence`.
@@ -32,7 +32,7 @@
 
 ### Task 1: Cliente de Wikidata
 
-**Files:** Modify `weave/http.py` (`WIKIDATA = "wikidata"`), `weave/sources.py`, `tests/fakes.py`. Test: `tests/test_sources.py`.
+**Files:** Modify `bandora/http.py` (`WIKIDATA = "wikidata"`), `bandora/sources.py`, `tests/fakes.py`. Test: `tests/test_sources.py`.
 
 **Interfaces — Produces:**
 - `Wikidata(fetcher).synergies(mbid) -> list[{"mbid", "name", "kind"}]`: filas de la consulta SPARQL de Global Constraints; un elemento por MBID (si sale como `member` y como `influence`, gana `member`); sin el propio MBID.
@@ -52,7 +52,7 @@ def test_wikidata_skips_self(self):              # fila con el propio MBID → f
 
 ### Task 2: Esquema 3 y relaciones con motivo
 
-**Files:** Modify `weave/db.py`, `weave/store.py`. Test: `tests/test_store.py`.
+**Files:** Modify `bandora/db.py`, `bandora/store.py`. Test: `tests/test_store.py`.
 
 **Interfaces — Produces:**
 - Esquema 3: `artist.wikidata_at TEXT`; migración desde 2 y desde 1; `schema_version = '3'`.
@@ -76,14 +76,14 @@ def test_by_mbid_and_pending_wikidata(self):     # attach_mbid → by_mbid; 2 de
 
 ### Task 3: Ingesta con Wikidata y relleno
 
-**Files:** Modify `weave/ingest.py`. Test: `tests/test_ingest.py`, `tests/test_crawl.py`.
+**Files:** Modify `bandora/ingest.py`. Test: `tests/test_ingest.py`, `tests/test_crawl.py`.
 
 **Interfaces — Consumes:** Tareas 1–2. **Produces:**
 - `Ingestor(store, deezer, mb, lastfm=None, wikidata=None)`.
 - `Ingestor.enrich_wikidata(artist_id) -> bool`: MBID del artista (si falta, `mb.lookup(name)` + `attach_mbid`; si aun así no hay, marca y devuelve `True`); `wikidata.synergies(mbid)`; cada uno se resuelve con `by_mbid` → `by_alias(norm(name))` → `resolve_name` (solo los 5 primeros sin resolver); `add_relations` por motivo; `mark_wikidata`. Si Wikidata falla → `False` sin marcar.
 - `ensure_full` llama a `enrich_wikidata` después de `enrich_lastfm`.
 - `open_default` crea `Wikidata(f)` con ritmo `WIKIDATA: 1.0`.
-- El bucle de relleno se generaliza: `enrich_pending(ingestor, which="lastfm" | "wikidata", limit=None, on_progress=None)`; CLI `python -m weave.ingest wikidata [--limit N]`.
+- El bucle de relleno se generaliza: `enrich_pending(ingestor, which="lastfm" | "wikidata", limit=None, on_progress=None)`; CLI `python -m bandora.ingest wikidata [--limit N]`.
 
 - [ ] **Step 1: Pruebas que fallan**
 
@@ -100,7 +100,7 @@ def test_wikidata_failure_keeps_pending(self):       # fail=True → enrich_pend
 
 ### Task 4: La línea muestra el motivo
 
-**Files:** Modify `weave/static/index.html`, `tools/smoke.js`.
+**Files:** Modify `bandora/static/index.html`, `tools/smoke.js`.
 
 **Interfaces — Consumes:** `related[].kind` (Tarea 2).
 
@@ -114,7 +114,7 @@ def test_wikidata_failure_keeps_pending(self):       # fail=True → enrich_pend
 
 ### Task 5: Relleno real y criterios de «hecho»
 
-- [ ] **Step 1:** `python -m weave.ingest wikidata` sobre la BD real (en segundo plano; completa también los MBID que faltan).
+- [ ] **Step 1:** `python -m bandora.ingest wikidata` sobre la BD real (en segundo plano; completa también los MBID que faltan).
 - [ ] **Step 2: Comprobaciones:**
   1. Las relacionadas de Extremoduro incluyen Platero y Tú y Extrechinato y Tú con motivo `member`.
   2. Al menos una relación `member` une dos bandas que no estaban relacionadas por parecido (contar en la BD).

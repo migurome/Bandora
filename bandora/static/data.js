@@ -1,13 +1,15 @@
-// Datos de Bandora en el navegador, sin servidor: data/weave.json (python -m weave.export) para buscar,
+// Datos de Bandora en el navegador, sin servidor: data/bandora.json (python -m bandora.export) para buscar,
 // abrir fichas, desplegar y trazar caminos sin conexión. Con red, Deezer en vivo (JSONP: su API no deja llamarla
 // con fetch desde otra web) para las canciones (sus URLs caducan: nunca se guardan), los artistas que no están en
 // los datos (id «dz<id de Deezer>») y las relacionadas de quien no las tiene guardadas.
+// las claves antes eran weave-*: se copian (sin borrarlas, que la oficial anterior las sigue usando en el mismo dominio)
+try { for (const k of ['maps', 'learned', 'labels', 'extra']) if (localStorage.getItem('bandora-' + k) === null && localStorage.getItem('weave-' + k) !== null) localStorage.setItem('bandora-' + k, localStorage.getItem('weave-' + k)); } catch {}
 const Data = (() => {
   const KINDS = ['similar', 'influence', 'member'];
-  const nrm = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/(?<=\w)(?:\s*[&+]\s*|\s+(?:and|y|e|et|und)\s+)(?=\w)/g, ' ').replace(/[^a-z0-9]+/g, '');  // misma regla que weave/text.py
+  const nrm = s => s.toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '').replace(/(?<=\w)(?:\s*[&+]\s*|\s+(?:and|y|e|et|und)\s+)(?=\w)/g, ' ').replace(/[^a-z0-9]+/g, '');  // misma regla que bandora/text.py
   const byId = new Map(), list = [], byDz = new Map(), live = new Map();  // live: artistas de Deezer vistos en vivo
   let families = [], related = {}, adj = null, rockFirst = null, version = '';
-  const ready = fetch('data/weave.json').then(r => { if (!r.ok) throw new Error('datos ' + r.status); return r.json(); }).then(d => {
+  const ready = fetch('data/bandora.json').then(r => { if (!r.ok) throw new Error('datos ' + r.status); return r.json(); }).then(d => {
     families = d.families; related = d.related; version = d.version; rockFirst = new RegExp(d.rockFirst);
     families.forEach(f => { f.rx = f.pattern ? new RegExp(f.pattern) : null; });
     for (const [id, name, fans, pic, dz, fam, genre] of d.artists) {
@@ -43,7 +45,7 @@ const Data = (() => {
     const a = live.get(id);
     return { id, name: a.name, fans: a.fans, picture: a.picture };
   }
-  // Familia por los géneros, con las mismas reglas que weave/families.py (la primera reconocible manda)
+  // Familia por los géneros, con las mismas reglas que bandora/families.py (la primera reconocible manda)
   function familyOf(genres) {
     for (const g of genres) {
       if (rockFirst.test(g)) return families.findIndex(f => f.name === 'Rock');
@@ -90,7 +92,7 @@ const Data = (() => {
              genres: [a.genre], related: rel(id).filter(([r]) => byId.has(r))
                .map(([r, k]) => ({ id: r, name: byId.get(r).name, fans: byId.get(r).fans, kind: KINDS[k] })) };
   }
-  // Camino más corto sin red (BFS sobre las relaciones como aristas no dirigidas, como weave/graph.py)
+  // Camino más corto sin red (BFS sobre las relaciones como aristas no dirigidas, como bandora/graph.py)
   async function path(from, to) {
     await ready;
     if (!adj) {
@@ -124,7 +126,7 @@ const Data = (() => {
   }
   // Lo que falte en los datos (foto; familia de quien no tiene géneros), pedido a Deezer una vez y recordado en el
   // móvil (localStorage): { picture, family, color, order, genre }
-  const EXTRA = 'weave-extra', known = JSON.parse(localStorage.getItem(EXTRA) || '{}');
+  const EXTRA = 'bandora-extra', known = JSON.parse(localStorage.getItem(EXTRA) || '{}');
   async function extra(id) {
     await ready;
     if (id in known) return known[id];

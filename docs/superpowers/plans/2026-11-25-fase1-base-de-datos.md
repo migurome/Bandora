@@ -4,7 +4,7 @@
 
 **Goal:** Todo lo que la prueba de concepto consulta en vivo (fichas, relacionadas, géneros, caminos) sale de una base de datos SQLite local, sin duplicados, y el explorador funciona igual que hoy.
 
-**Architecture:** Paquete Python `weave/` (solo librería estándar) con capas separadas: texto/normalización, HTTP con ritmo por servicio, clientes Deezer y MusicBrainz, almacén SQLite con resolución de identidad, ingestor (bajo demanda + rastreo reanudable desde el export de Spotify) y grafo (relacionadas y caminos sin red). `poc/server.py` pasa a usar el almacén; el front (`poc/index.html`) no cambia: los ids que recibe pasan a ser ids internos.
+**Architecture:** Paquete Python `bandora/` (solo librería estándar) con capas separadas: texto/normalización, HTTP con ritmo por servicio, clientes Deezer y MusicBrainz, almacén SQLite con resolución de identidad, ingestor (bajo demanda + rastreo reanudable desde el export de Spotify) y grafo (relacionadas y caminos sin red). `poc/server.py` pasa a usar el almacén; el front (`poc/index.html`) no cambia: los ids que recibe pasan a ser ids internos.
 
 **Tech Stack:** Python 3.12 (stdlib: `sqlite3`, `urllib`, `threading`, `unittest`), SQLite 3.49, front existente HTML + D3.
 
@@ -13,10 +13,10 @@
 ## Global Constraints
 
 - Solo librería estándar de Python; no instalar paquetes (no hay pytest: las pruebas usan `unittest`).
-- Ejecutar desde la raíz del proyecto: pruebas con `python -m unittest discover -s tests -t . -v`; CLI con `python -m weave.ingest …`; servidor con `python -I poc/server.py`.
-- Base de datos en `data/weave.db`; `data/` no contiene nada más que la BD.
+- Ejecutar desde la raíz del proyecto: pruebas con `python -m unittest discover -s tests -t . -v`; CLI con `python -m bandora.ingest …`; servidor con `python -I poc/server.py`.
+- Base de datos en `data/bandora.db`; `data/` no contiene nada más que la BD.
 - Ritmo: MusicBrainz ≥ 1,1 s entre peticiones; Deezer ≥ 0,12 s. Reintentar HTTP 503 (esperas 2 s, 4 s, 6 s) y la respuesta Deezer `{"error": {"code": 4}}` (espera 5 s), máximo 4 intentos.
-- User-Agent: `Weave/0.1 (prueba local)`.
+- User-Agent: `Bandora/0.1 (prueba local)`.
 - Del export (`resources/Spotify Account Data/`) solo se leen `StreamingHistory_music_*.json`, `Playlist1.json` y `YourLibrary.json`. Nunca Payments, UserAddress ni Identifiers.
 - Puerto del servidor: 8766 (en el 8765 hay otro servidor del usuario: no tocarlo).
 - Comentarios y mensajes en castellano.
@@ -37,14 +37,14 @@
 
 | Archivo | Responsabilidad |
 |---|---|
-| `weave/__init__.py` | vacío |
-| `weave/text.py` | `norm()` |
-| `weave/http.py` | `Fetcher`: GET JSON con ritmo por servicio y reintentos |
-| `weave/sources.py` | `Deezer` y `MusicBrainz`: llamadas y parseo a dicts simples |
-| `weave/db.py` | conexión y esquema |
-| `weave/store.py` | `Store`: lecturas/escrituras, identidad y fusión |
-| `weave/ingest.py` | `Ingestor` (bajo demanda) + rastreo, semilla, importación de la caché de la PoC y CLI |
-| `weave/graph.py` | relacionadas para el grafo y caminos sin red |
+| `bandora/__init__.py` | vacío |
+| `bandora/text.py` | `norm()` |
+| `bandora/http.py` | `Fetcher`: GET JSON con ritmo por servicio y reintentos |
+| `bandora/sources.py` | `Deezer` y `MusicBrainz`: llamadas y parseo a dicts simples |
+| `bandora/db.py` | conexión y esquema |
+| `bandora/store.py` | `Store`: lecturas/escrituras, identidad y fusión |
+| `bandora/ingest.py` | `Ingestor` (bajo demanda) + rastreo, semilla, importación de la caché de la PoC y CLI |
+| `bandora/graph.py` | relacionadas para el grafo y caminos sin red |
 | `poc/server.py` | API HTTP sobre `Store` + `Ingestor` |
 | `tests/fakes.py` | `FakeDeezer`, `FakeMusicBrainz` en memoria |
 | `tests/test_*.py` | una por módulo |
@@ -56,7 +56,7 @@ Niveles de carga de un artista (`artist.level`): `0` = stub (solo nombre/fans/id
 ### Task 1: Normalización y HTTP con ritmo
 
 **Files:**
-- Create: `weave/__init__.py`, `weave/text.py`, `weave/http.py`
+- Create: `bandora/__init__.py`, `bandora/text.py`, `bandora/http.py`
 - Test: `tests/__init__.py`, `tests/test_text.py`, `tests/test_http.py`
 
 **Interfaces:**
@@ -78,10 +78,10 @@ def test_paces_per_service(self):            # dos GET seguidos a musicbrainz �
 def test_retries_503_then_succeeds(self):    # 503, 503, 200 → devuelve el JSON; sleeps incluyen 2 y 4
 def test_retries_deezer_quota_error(self):   # {"error":{"code":4}} y luego {"data":[]} → devuelve {"data":[]}; un sleep de 5
 def test_gives_up_after_4_attempts(self):    # cuatro 503 → lanza urllib.error.HTTPError
-def test_sends_user_agent(self):             # la Request lleva "Weave/0.1 (prueba local)"
+def test_sends_user_agent(self):             # la Request lleva "Bandora/0.1 (prueba local)"
 ```
 
-- [ ] **Step 2:** `python -m unittest discover -s tests -t . -v` → FAIL (`ModuleNotFoundError: weave`).
+- [ ] **Step 2:** `python -m unittest discover -s tests -t . -v` → FAIL (`ModuleNotFoundError: bandora`).
 - [ ] **Step 3: Implementar.** `norm` igual que en `poc/server.py` (NFKD, sin tildes, solo `[a-z0-9]`). `Fetcher` porta `get_json` de `poc/server.py` con un lock y una marca de tiempo por servicio; `sleep` y `opener` inyectables para las pruebas.
 - [ ] **Step 4:** pruebas → PASS.
 - [ ] **Step 5:** commit `feat(fase1): normalización y HTTP con ritmo`.
@@ -91,7 +91,7 @@ def test_sends_user_agent(self):             # la Request lleva "Weave/0.1 (prue
 ### Task 2: Esquema y almacén básico
 
 **Files:**
-- Create: `weave/db.py`, `weave/store.py`
+- Create: `bandora/db.py`, `bandora/store.py`
 - Test: `tests/test_store.py`
 
 **Interfaces:**
@@ -152,7 +152,7 @@ def test_concurrent_writes_from_threads(self):  # 8 hilos × 50 upsert_deezer so
 ### Task 3: Identidad y fusión
 
 **Files:**
-- Modify: `weave/store.py`
+- Modify: `bandora/store.py`
 - Test: `tests/test_identity.py`
 
 **Interfaces:**
@@ -185,7 +185,7 @@ def test_merge_keeps_name_of_most_popular(self):     # keep fans 10 «B.B.King»
 ### Task 4: Clientes Deezer y MusicBrainz
 
 **Files:**
-- Create: `weave/sources.py`
+- Create: `bandora/sources.py`
 - Create: `tests/fakes.py`
 - Test: `tests/test_sources.py`
 
@@ -221,7 +221,7 @@ def test_deezer_related_shape(self):          # → [{"id":4163,"name":"Extremod
 ### Task 5: Ingestor bajo demanda
 
 **Files:**
-- Create: `weave/ingest.py`
+- Create: `bandora/ingest.py`
 - Test: `tests/test_ingest.py`
 
 **Interfaces:**
@@ -253,7 +253,7 @@ def test_related_only_skips_musicbrainz(self):          # ensure_related → mb.
 ### Task 6: Semilla, rastreo reanudable, importación de la caché y CLI
 
 **Files:**
-- Modify: `weave/ingest.py`
+- Modify: `bandora/ingest.py`
 - Test: `tests/test_crawl.py`
 
 **Interfaces:**
@@ -263,7 +263,7 @@ def test_related_only_skips_musicbrainz(self):          # ensure_related → mb.
   - `seed(ingestor, names: list[str]) -> int` → `resolve_name` de cada uno y encola con `target_level=2, hops=0`; devuelve cuántos encoló. Reanudable: lo ya encolado no se duplica.
   - `crawl(ingestor, limit: int | None = None, on_progress=None) -> dict` → procesa la cola `pending` por `hops` ascendente y fans descendente; `target_level 2` → `ensure_full`, `1` → `ensure_related`. Al completar un artista con `hops == 0`, encola sus relacionadas con `target_level=1, hops=1`. Error → `attempts+1`, `error` guardado, vuelve a `pending` hasta 3 intentos; luego `state='error'`. Devuelve `{"done": n, "errors": n, "pending": n}`.
   - `import_poc_cache(store, cache_dir: Path) -> int` → convierte `artist_*.json` (nivel 2), `related_*.json` (nivel 1) y `resolve_*.json` (alias) de `poc/cache/` sin llamar a la red (2.108 archivos hoy).
-  - CLI `python -m weave.ingest {import-poc | seed | crawl [--limit N] | status}`; `status` imprime artistas por nivel y la cola por estado. Ctrl+C durante `crawl` termina el artista en curso y sale sin dejar nada a medias.
+  - CLI `python -m bandora.ingest {import-poc | seed | crawl [--limit N] | status}`; `status` imprime artistas por nivel y la cola por estado. Ctrl+C durante `crawl` termina el artista en curso y sale sin dejar nada a medias.
 
 Volumen esperado (para el mensaje de `status`, no para las pruebas): ~1.270 artistas semilla a nivel 2 (~1 h la primera vez por MusicBrainz) y sus relacionadas a nivel 1 (~20 min).
 
@@ -281,7 +281,7 @@ def test_import_poc_cache_offline(self):           # carpeta tmp con un artist_9
 - [ ] **Step 2:** pruebas → FAIL.
 - [ ] **Step 3:** implementar.
 - [ ] **Step 4:** pruebas → PASS.
-- [ ] **Step 5: Ejecución real.** `python -m weave.ingest import-poc`, `… seed`, `… status` → la mayoría de semillas ya en nivel 2 gracias a la caché. Lanzar `… crawl` en segundo plano (puede tardar ~1 h); no bloquea las tareas siguientes.
+- [ ] **Step 5: Ejecución real.** `python -m bandora.ingest import-poc`, `… seed`, `… status` → la mayoría de semillas ya en nivel 2 gracias a la caché. Lanzar `… crawl` en segundo plano (puede tardar ~1 h); no bloquea las tareas siguientes.
 - [ ] **Step 6:** commit `feat(fase1): semilla, rastreo reanudable e importación de la caché`.
 
 ---
@@ -289,7 +289,7 @@ def test_import_poc_cache_offline(self):           # carpeta tmp con un artist_9
 ### Task 7: Grafo sin red
 
 **Files:**
-- Create: `weave/graph.py`
+- Create: `bandora/graph.py`
 - Test: `tests/test_graph.py`
 
 **Interfaces:**
@@ -333,7 +333,7 @@ def test_path_is_shortest(self):            # dos caminos de 4 y 6 pasos → el 
 | `/api/path?from=&to=` | `[{id, name}]` o `null` | `graph.find_path`; si devuelve `None` y algún extremo tiene nivel < 1, `ensure_related` de los dos y reintentar una vez |
 | `/api/playlists`, `/api/profile` | sin cambios | sin cambios |
 
-- `server.make_app(store, ingestor) -> type[Handler]` para poder probarlo con fakes; `__main__` abre `data/weave.db` con los clientes reales.
+- `server.make_app(store, ingestor) -> type[Handler]` para poder probarlo con fakes; `__main__` abre `data/bandora.db` con los clientes reales.
 
 - [ ] **Step 1: Pruebas que fallan** (servidor en hilo, puerto 0, fakes)
 

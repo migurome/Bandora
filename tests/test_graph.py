@@ -1,8 +1,8 @@
 import unittest
 
-from weave.db import connect
-from weave.graph import find_path, related_ids
-from weave.store import Store
+from bandora.db import connect
+from bandora.graph import find_path, related_ids
+from bandora.store import Store
 
 
 def build(edges, isolated=()):

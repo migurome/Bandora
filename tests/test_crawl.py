@@ -5,7 +5,7 @@ from pathlib import Path
 
 from tests.fakes import FakeDeezer, FakeLastFm, FakeWikidata
 from tests.test_ingest import world
-from weave.ingest import crawl, enrich_pending, import_poc_cache, seed, spotify_artists
+from bandora.ingest import crawl, enrich_pending, import_poc_cache, seed, spotify_artists
 
 
 def crawl_rows(store):

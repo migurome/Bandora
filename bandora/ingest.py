@@ -10,7 +10,7 @@ from .sources import SourceError
 from .text import norm
 
 ROOT = Path(__file__).resolve().parent.parent
-DB_PATH = ROOT / "data" / "weave.db"
+DB_PATH = ROOT / "data" / "bandora.db"
 KEY_PATH = ROOT / "data" / "lastfm_key.txt"  # fuera de git; sin ella no se usa Last.fm
 # Contacto que exige la política de Wikimedia; lo escribe el usuario (fuera de git). Sin él, Wikidata nos limita.
 CONTACT_PATH = ROOT / "data" / "wikidata_contact.txt"
@@ -280,7 +280,7 @@ def open_default(db_path=DB_PATH, key_path=KEY_PATH, contact_path=CONTACT_PATH):
     from .sources import Deezer, LastFm, MusicBrainz, Wikidata
     from .store import Store
     contact = Path(contact_path).read_text(encoding="utf-8").strip() if Path(contact_path).exists() else ""
-    agents = {WIKIDATA: f"Weave/0.1 (proyecto personal; {contact})"} if contact else {}
+    agents = {WIKIDATA: f"Bandora/0.1 (proyecto personal; {contact})"} if contact else {}
     f = Fetcher({MUSICBRAINZ: 1.1, DEEZER: 0.12, LASTFM: 0.25, WIKIDATA: 1.0}, user_agents=agents)
     store = Store(connect(db_path))
     key = Path(key_path).read_text(encoding="utf-8").strip() if Path(key_path).exists() else ""
@@ -336,7 +336,7 @@ def _status(store):
 
 
 def main(argv=None):
-    ap = argparse.ArgumentParser(prog="python -m weave.ingest", description="Base de datos de artistas de Weave")
+    ap = argparse.ArgumentParser(prog="python -m bandora.ingest", description="Base de datos de artistas de Bandora")
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("import-poc", help="importa poc/cache sin usar la red")
     sub.add_parser("seed", help="encola tus artistas del export de Spotify")

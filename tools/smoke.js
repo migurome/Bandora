@@ -1,4 +1,4 @@
-// Prueba de humo de Weave: se inyecta al final de la página (sustituye a la última llamada render();)
+// Prueba de humo de Bandora: se inyecta al final de la página (sustituye a la última llamada render();)
 render();
 window.onerror = (m, src, line) => { document.title = 'ERR ' + m + ' @' + line; };
 window.addEventListener('unhandledrejection', e => { document.title = 'ERR(promesa) ' + (e.reason && e.reason.message); });
@@ -11,7 +11,7 @@ setTimeout(async () => {
   const r = [];
   const ok = (name, cond) => r.push((cond ? 'ok ' : 'MAL ') + name);
   try {
-    try { localStorage.removeItem('weave-learned'); } catch {}
+    try { localStorage.removeItem('bandora-learned'); } catch {}
     await sleep(600);
     ok('fondo animado al arrancar', $('ambient').classList.contains('on'));
     ok('texto de la barra en rosa', getComputedStyle($('q')).color === 'rgb(255, 46, 136)');
@@ -185,7 +185,7 @@ setTimeout(async () => {
     cmd('/undo'); await sleep(300);
     const before2 = nodes.length;
     ok('/undo otra vez recupera el camino', before2 >= 3 && links.some(l => l.path));
-    localStorage.removeItem('weave-maps');
+    localStorage.removeItem('bandora-maps');
     cmd('/save Prueba humo'); await sleep(200);
     $('clear').click(); $('clear').click(); await sleep(300);
     typeIn('/load Pru'); await sleep(200);

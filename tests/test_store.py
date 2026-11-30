@@ -3,8 +3,8 @@ import tempfile
 import threading
 import unittest
 
-from weave.db import connect
-from weave.store import Store
+from bandora.db import connect
+from bandora.store import Store
 
 API_KEYS = {"id", "name", "fans", "picture", "link", "genres", "country", "preview", "previewTitle", "related", "level",
             "family", "color", "familyOrder"}
@@ -70,7 +70,7 @@ class StoreTest(unittest.TestCase):
         conn.close()
 
     def test_renormalize_merges_conjunction_twins(self):
-        from weave.store import renormalize
+        from bandora.store import renormalize
         a = self.s.upsert_deezer(307450, "Fito y Fitipaldis", 170576)
         b = self.s.upsert_deezer(7225, "Fito & Fitipaldis", 42575)
         x = self.s.upsert_deezer(1, "Extremoduro", 1)

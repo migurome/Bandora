@@ -1,7 +1,7 @@
 import unittest
 import urllib.parse
 
-from weave.sources import Deezer, LastFm, MusicBrainz, SourceError, Wikidata
+from bandora.sources import Deezer, LastFm, MusicBrainz, SourceError, Wikidata
 
 
 class UrlFetcher:
@@ -107,7 +107,7 @@ def binding(mbid, name, kind, nick=None):
 class WikidataTest(unittest.TestCase):
     def test_query_runs_in_written_order(self):
         # sin la pista, Wikidata recorre cada rama del UNION entera antes de fijar la banda (>15 s)
-        from weave.sources import SYNERGY_QUERY
+        from bandora.sources import SYNERGY_QUERY
         self.assertLess(SYNERGY_QUERY.index('hint:optimizer "None"'), SYNERGY_QUERY.index("UNION"))
 
     def test_wikidata_synergies_shape(self):
@@ -126,7 +126,7 @@ class WikidataTest(unittest.TestCase):
         # Iñaki Antón publica como «Uoho» (apodo en Wikidata, P1449): se prueba antes que el nombre civil
         f = UrlFetcher({"query.wikidata.org": {"results": {"bindings": [binding("mb-ia", "Iñaki Antón", "member", "Uoho")]}}})
         self.assertEqual(Wikidata(f).synergies("mb-ext")[0]["names"], ["Uoho", "Iñaki Antón"])
-        from weave.sources import SYNERGY_QUERY
+        from bandora.sources import SYNERGY_QUERY
         self.assertIn("P1449", SYNERGY_QUERY); self.assertIn("?nick WHERE", SYNERGY_QUERY)
 
     def test_wikidata_skips_self(self):

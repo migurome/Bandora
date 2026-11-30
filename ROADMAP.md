@@ -11,7 +11,7 @@ Todo en local. A futuro, cada usuario tendrá su perfil construido a partir de s
 
 ## Comportamiento validado (referencia para todas las fases)
 
-Validado por el usuario en noviembre de 2026 sobre la prueba de concepto, ya integrada en `weave/`.
+Validado por el usuario en noviembre de 2026 sobre la prueba de concepto, ya integrada en `bandora/`.
 
 | Comportamiento | Detalle |
 |---|---|
@@ -25,13 +25,13 @@ Validado por el usuario en noviembre de 2026 sobre la prueba de concepto, ya int
 | Mover | Arrastrar un círculo lo mueve y se queda donde lo sueltas |
 | Máximo 5 conexiones por artista | Desplegar desde el botón amarillo del menú; sin repeticiones (nombre normalizado); abanico hacia fuera; aro punteado cuando está completo |
 | Nada entra a medio cargar | Arco que gira en la banda que se explora; los artistas entran ya completos |
-| Logo de Weave animado = trabajando | Grande en el centro con el mapa vacío; pequeño en la barra si hay bandas |
+| Logo de Bandora animado = trabajando | Grande en el centro con el mapa vacío; pequeño en la barra si hay bandas |
 | Música | Preview de las 10 canciones más escuchadas; pausa real; al acabar sigue la siguiente; el círculo que suena se oscurece con ▶ encima |
 | Pie | ▶/❚❚ (seleccionado o lo que suena) y ✕: primero deja solo las favoritas; si solo hay favoritas (o ninguna), limpia todo y para la música |
 | Camino | `/from A to B`: cadena dorada con n intermedios, artistas uno a uno |
 | Géneros | Ocultos por defecto; `/label on` muestra la leyenda, que es también filtro |
 | Quitar | Papelera del menú o Supr; se lleva la rama que colgaba de la banda |
-| Marca | Con el mapa vacío, logo y «weave bands» en el centro |
+| Marca | Con el mapa vacío, logo y «bandora» en el centro |
 | Sonidos de burbuja | Siempre activos |
 | Interfaz sin texto | Iconos y colores en vez de etiquetas: usable en cualquier idioma |
 
@@ -57,7 +57,7 @@ conector como «cable suelto» que cuelga y se anima.
 
 ### Fase 1 · Base de datos de artistas — ✅ hecha (25/11/2026)
 
-SQLite local (`data/weave.db`) con identidad por fuente, MBID y nombre; ingesta reanudable con ritmo
+SQLite local (`data/bandora.db`) con identidad por fuente, MBID y nombre; ingesta reanudable con ritmo
 por API; semilla desde tu export; caminos sin red; el servidor lee de la base de datos.
 Plan: `docs/superpowers/plans/2026-11-25-fase1-base-de-datos.md`.
 
@@ -65,14 +65,14 @@ Criterios comprobados: B.B. King sale una sola vez · Marea → Michael Jackson 
 · un artista ya visto se abre al instante (~26 ms). El criterio original de «cargar Mercurio en segundos»
 dejó de aplicar al salir las listas de la interfaz.
 
-Pendiente operativo: el rastreo inicial va por 176 de ~2.500 (`python -m weave.ingest crawl`, reanudable).
+Pendiente operativo: el rastreo inicial va por 176 de ~2.500 (`python -m bandora.ingest crawl`, reanudable).
 
 ### Fase 2a · Last.fm y familias — ✅ hecha (25/11/2026)
 
 Géneros y parecidos de Last.fm (clave en `data/lastfm_key.txt`, fuera de git) con prioridad sobre
-MusicBrainz y Deezer; familias en un único sitio editable (`weave/families.json`) con dos nuevas:
+MusicBrainz y Deezer; familias en un único sitio editable (`bandora/families.json`) con dos nuevas:
 Clásica / Bandas sonoras y Folk / Cantautor; las 5 que se despliegan combinan el parecido de Last.fm
-con el orden de Deezer. Relleno: `python -m weave.ingest lastfm` (858 artistas).
+con el orden de Deezer. Relleno: `python -m bandora.ingest lastfm` (858 artistas).
 Plan: `docs/superpowers/plans/2026-11-25-fase2a-lastfm-familias.md`.
 
 Criterios comprobados: Leño → Rock (rock urbano) · Vivaldi y Hans Zimmer → Clásica / Bandas sonoras ·
@@ -82,7 +82,7 @@ Camarón → Latina / Flamenco · Marea despliega primero Extremoduro y La Fuga.
 
 Miembros compartidos e influencias de Wikidata como relaciones simétricas con motivo; suben en el orden de
 las 5 que se despliegan. La línea dice el motivo sin texto: lila = miembros, verde agua = influencia (el
-camino dorado manda; `/label on` muestra la leyenda). Relleno: `python -m weave.ingest wikidata`
+camino dorado manda; `/label on` muestra la leyenda). Relleno: `python -m bandora.ingest wikidata`
 (1.100 artistas; 2.087 parejas de miembros y 2.011 de influencia). Wikimedia exige un contacto en la
 identificación: va en `data/wikidata_contact.txt` (fuera de git) y solo se envía a Wikidata.
 Plan: `docs/superpowers/plans/2026-11-26-fase2b-sinergias-wikidata.md`.
@@ -93,8 +93,8 @@ Alternativa si Wikidata falla: relaciones «miembro de» de MusicBrainz (sin inf
 
 ### Fase 3 · App de móvil — ✅ hecha (26/11/2026), pendiente de publicar
 
-App sola en el móvil (decisión del usuario: para usarla él, instalada desde el navegador). `python -m weave.export`
-vuelca la base de datos a `weave/static/data/weave.json` (42.766 artistas, 4,0 MB; 1,5 MB comprimido); la página
+App sola en el móvil (decisión del usuario: para usarla él, instalada desde el navegador). `python -m bandora.export`
+vuelca la base de datos a `bandora/static/data/bandora.json` (42.766 artistas, 4,0 MB; 1,5 MB comprimido); la página
 busca, abre fichas, despliega y traza caminos en el navegador, sin `/api`. Con red, Deezer en vivo por JSONP:
 canciones, artistas que no están en los datos y relacionadas de quien no las tiene. Service worker: app, D3 local,
 datos y fotos vistas sin conexión. Interfaz táctil: botones de 44 px, Spotify abre la app en Android, unir con el
